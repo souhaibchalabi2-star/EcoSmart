@@ -22,9 +22,19 @@ jobs:
 
     - name: Build with Gradle
       run: |
-        GRADLEW_PATH=$(find . -name "gradlew" -type f | head -n 1)
-        PROJECT_DIR=$(dirname "$GRADLEW_PATH")
+        # البحث عن مجلد المشروع
+        PROJECT_DIR=$(find . -name "build.gradle.kts" -maxdepth 2 | head -n 1 | xargs dirname)
         cd "$PROJECT_DIR"
+        
+        # إخبار المشروع بمكان بيئة الأندرويد
+        echo "sdk.dir=$ANDROID_HOME" > local.properties
+        
+        # إذا كان ملف gradlew غير موجود، نقوم بتوليده تلقائياً
+        if [ ! -f "gradlew" ]; then
+          echo "gradlew not found, generating it..."
+          gradle wrapper
+        fi
+        
         chmod +x gradlew
         ./gradlew assembleDebug
 
